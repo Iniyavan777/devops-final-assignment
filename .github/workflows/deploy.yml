@@ -57,7 +57,7 @@ jobs:
             docker run -d --name task-api -p 3000:3000 --restart unless-stopped ${{ secrets.DOCKERHUB_USERNAME }}/task-api:latest
 
       - name: Revoke runner IP from SSH
-        if: always()
+        if: always() && steps.ip.outputs.ip != ''
         run: |
           aws ec2 revoke-security-group-ingress \
             --group-id ${{ secrets.EC2_SG_ID }} \
@@ -65,7 +65,7 @@ jobs:
             --cidr ${{ steps.ip.outputs.ip }}
 
       - name: Log deployment to S3
-        if: always()
+        if: always() && steps.ip.outputs.ip != ''
         run: |
           echo "Deployed commit ${{ github.sha }} at $(date -u)" > deploy.log
           aws s3 cp deploy.log s3://${{ secrets.S3_BUCKET_NAME }}/logs/deploy-${{ github.sha }}.log
